@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>B.I.O. ARCHIVE — Animatsiyalar</title>
+<link href="https://fonts.googleapis.com/css2?family=Creepster&family=Share+Tech+Mono&family=Oswald:wght@400;600&family=Special+Elite&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/main.css">
+<style>
+.page-hero{padding:80px 60px 40px;position:relative;z-index:10;border-bottom:1px solid rgba(100,0,0,.2);}
+.page-eyebrow{font-family:var(--font-mono);font-size:10px;letter-spacing:3px;color:var(--blood-glow);margin-bottom:10px;display:block;}
+.page-title{font-family:var(--font-title);font-size:clamp(40px,6vw,80px);color:var(--paper);letter-spacing:4px;line-height:1;}
+.page-title span{color:var(--blood-glow);text-shadow:0 0 15px var(--blood);}
+.page-count{font-family:var(--font-mono);font-size:11px;letter-spacing:2px;color:var(--paper-dim);margin-top:10px;}
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:2px;background:rgba(100,0,0,.08);padding:2px;margin:30px 60px;position:relative;z-index:10;}
+.anim-card{background:var(--panel);padding:28px 24px;position:relative;overflow:hidden;transition:background .25s,transform .2s;}
+.anim-card:hover{background:rgba(15,0,0,.98);transform:translateY(-2px);}
+.anim-card::before,.anim-card::after{content:'';position:absolute;width:12px;height:12px;transition:all .25s;}
+.anim-card::before{top:6px;left:6px;border-top:1px solid rgba(150,0,0,.4);border-left:1px solid rgba(150,0,0,.4);}
+.anim-card::after{bottom:6px;right:6px;border-bottom:1px solid rgba(150,0,0,.4);border-right:1px solid rgba(150,0,0,.4);}
+.anim-card:hover::before,.anim-card:hover::after{border-color:var(--blood-glow);width:16px;height:16px;}
+.anim-type{display:inline-block;padding:3px 10px;font-family:var(--font-mono);font-size:9px;letter-spacing:2px;margin-bottom:12px;border:1px solid rgba(100,0,200,.3);color:#a060ff;background:rgba(40,0,80,.3);}
+.anim-year{font-family:var(--font-mono);font-size:11px;letter-spacing:2px;color:var(--blood-glow);margin-bottom:8px;}
+.anim-title{font-family:var(--font-title);font-size:22px;letter-spacing:2px;color:var(--paper);margin-bottom:12px;line-height:1.2;}
+.anim-card:hover .anim-title{color:#fff;}
+.anim-desc{font-family:var(--font-body);font-size:13px;line-height:1.75;color:var(--paper-dim);}
+.empty-state{grid-column:1/-1;padding:60px;text-align:center;font-family:var(--font-mono);font-size:12px;color:var(--paper-dim);}
+@media(max-width:768px){.page-hero{padding:80px 24px 40px;}.cards-grid{margin:20px 0;}}
+</style>
+</head>
+<body>
+<div class="scanlines"></div><div class="vignette"></div><div class="red-fog"></div>
+<div class="blood-container" aria-hidden="true"><div class="blood-drip" style="left:25%;animation-delay:0.4s;height:90px"></div><div class="blood-drip" style="left:70%;animation-delay:1.1s;height:75px"></div></div>
+<canvas id="virusCanvas" aria-hidden="true"></canvas>
+<button class="sidebar-toggle" id="sidebarToggle"><div class="toggle-icon"><span></span><span></span><span></span></div></button>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand"><div class="brand-symbol"><svg class="biohazard-spin" viewBox="0 0 100 100" fill="currentColor"><mask id="bm4"><rect width="100" height="100" fill="#fff"/><circle cx="50" cy="38" r="11" fill="#000"/><circle cx="61" cy="57" r="11" fill="#000"/><circle cx="39" cy="57" r="11" fill="#000"/></mask><g mask="url(#bm4)"><circle cx="50" cy="30" r="16"/><circle cx="68" cy="61" r="16"/><circle cx="32" cy="61" r="16"/></g><circle cx="50" cy="50" r="8"/></svg></div><div class="brand-text"><span class="brand-main">B.I.O.</span><span class="brand-sub">ARCHIVE v2.0</span></div></div>
+  <div class="sidebar-status"><div class="status-line"><span class="status-dot pulse-red"></span><span>XAVF DARAJASI: KRITIK</span></div><div class="status-line"><span class="status-dot pulse-green"></span><span>AI MODULI: FAOL</span></div></div>
+  <nav class="sidebar-nav"><span class="nav-section-label">// NAVIGATSIYA</span>
+    <a class="nav-link" href="/"><div class="nav-icon">⌂</div><div class="nav-info"><span class="nav-name">BOSH SAHIFA</span><span class="nav-desc">Arxiv asosiy tizimi</span></div></a>
+    <a class="nav-link" href="/#ai-section"><div class="nav-icon">◈</div><div class="nav-info"><span class="nav-name">AI TAHLILCHI</span><span class="nav-desc">Neural network</span></div><span class="nav-badge">LIVE</span></a>
+    <a class="nav-link" href="/characters"><div class="nav-icon">☠</div><div class="nav-info"><span class="nav-name">PERSONAJLAR</span><span class="nav-desc">Dossier</span></div></a>
+    <a class="nav-link" href="/films"><div class="nav-icon">▶</div><div class="nav-info"><span class="nav-name">KINOLAR</span><span class="nav-desc">Film va seriallar</span></div></a>
+    <a class="nav-link active" href="/animations"><div class="nav-icon">◉</div><div class="nav-info"><span class="nav-name">ANIMATSIYALAR</span><span class="nav-desc">CG va anime seriyalar</span></div></a>
+    <a class="nav-link" href="/games"><div class="nav-icon">⬡</div><div class="nav-info"><span class="nav-name">O'YINLAR</span><span class="nav-desc">Barcha qismlar</span></div></a>
+    <a class="nav-link" href="/history"><div class="nav-icon">⧖</div><div class="nav-info"><span class="nav-name">TARIXI</span><span class="nav-desc">Xronologiya</span></div></a>
+  </nav>
+  <div class="sidebar-admin"><div class="hazard-stripe"></div><a class="nav-link nav-admin" href="/admin/login"><div class="nav-icon">⚿</div><div class="nav-info"><span class="nav-name">ADMIN PANEL</span><span class="nav-desc">Cheklangan kirish</span></div></a></div>
+  <div class="sidebar-footer"><span class="sidebar-footer-text">© Norasmiy fan-loyiha</span></div>
+</aside>
+<main class="main-content">
+  <div class="ticker-wrap" aria-hidden="true"><div class="ticker-inner"><div class="ticker-track"><span>◉ CG FILM ARXIVI OCHILDI</span><span>⚠ 4 CG FILM + ANIME SERIYALAR</span><span>◉ INFINITE DARKNESS NETFLIX</span><span>⚠ DEGENERATION DAMNATION VENDETTA</span><span>◉ CG FILM ARXIVI OCHILDI</span></div></div></div>
+  <div class="page-hero">
+    <span class="page-eyebrow">// FAYL 004 — ANIMATSIYA ARXIVI</span>
+    <h1 class="page-title">ANIMATSIYA<br><span>ARXIVI</span></h1>
+    <p class="page-count" id="animCount">Yuklanmoqda...</p>
+  </div>
+  <div class="cards-grid" id="animsGrid"><div class="empty-state">// MA'LUMOTLAR YUKLANMOQDA...</div></div>
+  <div style="height:60px"></div>
+</main>
+<script src="/js/main.js"></script>
+<script>
+const typeLabel = {cg_film:'CG FILM', anime:'ANIME', series:'SERIAL'};
+async function loadAnims() {
+  const res = await fetch('/api/animations');
+  const data = await res.json();
+  document.getElementById('animCount').textContent = `// ${data.length} ta animatsiya`;
+  const grid = document.getElementById('animsGrid');
+  if (!data.length) { grid.innerHTML = '<div class="empty-state">// TOPILMADI</div>'; return; }
+  grid.innerHTML = data.map(a => `
+    <div class="anim-card">
+      <span class="anim-type">${typeLabel[a.type]||a.type}</span>
+      <div class="anim-year">// ${a.year||'—'}</div>
+      <h2 class="anim-title">${a.title}</h2>
+      <p class="anim-desc">${a.description||''}</p>
+    </div>`).join('');
+}
+loadAnims();
+</script>
+</body></html>

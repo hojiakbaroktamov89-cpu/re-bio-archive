@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>B.I.O. ARCHIVE — Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Creepster&family=Share+Tech+Mono&family=Oswald:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/main.css">
+<style>
+body { cursor: default; }
+.adm { display: flex; min-height: 100vh; position: relative; z-index: 10; }
+
+/* ─── Left sidebar ─── */
+.adm-side {
+  width: 220px; flex-shrink: 0;
+  background: rgba(4,0,0,0.97);
+  border-right: 1px solid rgba(120,0,0,0.35);
+  display: flex; flex-direction: column; padding: 0;
+}
+.adm-brand {
+  padding: 22px 18px 16px;
+  border-bottom: 1px solid rgba(100,0,0,0.2);
+}
+.adm-brand-title { font-family: var(--font-title); font-size: 20px; color: var(--blood-glow); letter-spacing: 3px; text-shadow: 0 0 10px var(--blood); }
+.adm-brand-sub   { font-family: var(--font-mono); font-size: 9px; color: var(--paper-dim); letter-spacing: 2px; margin-top: 2px; }
+.adm-nav { flex: 1; padding: 8px 0; }
+.adm-nav-btn {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  padding: 12px 18px;
+  font-family: var(--font-ui); font-size: 11px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase;
+  color: var(--paper-dim); background: none; border: none; border-left: 3px solid transparent;
+  cursor: pointer; transition: all .2s; text-align: left;
+}
+.adm-nav-btn:hover { color: var(--blood-glow); border-left-color: var(--blood); background: rgba(100,0,0,.08); }
+.adm-nav-btn.is-on { color: var(--blood-glow); border-left-color: var(--blood-glow); background: rgba(100,0,0,.13); }
+.adm-nav-icon { font-size: 15px; width: 18px; }
+.adm-foot { padding: 14px 18px; border-top: 1px solid rgba(100,0,0,.2); display: flex; flex-direction: column; gap: 8px; }
+.adm-logout {
+  padding: 10px; text-align: center;
+  font-family: var(--font-ui); font-size: 11px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase;
+  color: rgba(200,80,80,.7); background: transparent;
+  border: 1px solid rgba(100,0,0,.3); cursor: pointer; transition: all .2s;
+}
+.adm-logout:hover { background: rgba(100,0,0,.2); color: var(--blood-glow); }
+.adm-home-link {
+  font-family: var(--font-mono); font-size: 9px; letter-spacing: 1px;
+  color: rgba(100,70,70,.5); text-decoration: none; text-align: center;
+  transition: color .2s;
+}
+.adm-home-link:hover { color: var(--paper-dim); }
+
+/* ─── Main area ─── */
+.adm-main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+.adm-topbar {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 16px 32px; border-bottom: 1px solid rgba(100,0,0,.2);
+  background: rgba(6,0,0,.8); flex-shrink: 0;
+}
+.adm-topbar-title { font-family: var(--font-title); font-size: 22px; color: var(--paper); letter-spacing: 3px; }
+.adm-status { display: flex; align-items: center; gap: 7px; font-family: var(--font-mono); font-size: 10px; letter-spacing: 2px; color: var(--green); }
+.adm-status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 5px var(--green); animation: pulseGreen 1.8s ease-in-out infinite; }
+
+/* stats */
+.stats-wrap { display: flex; gap: 12px; padding: 20px 32px 0; flex-shrink: 0; }
+.stat-box {
+  flex: 1; background: var(--bg2); border: 1px solid rgba(100,0,0,.25); padding: 18px 16px;
+}
+.stat-box-num   { font-family: var(--font-title); font-size: 36px; color: var(--blood-glow); text-shadow: 0 0 8px var(--blood); line-height: 1; }
+.stat-box-label { font-family: var(--font-mono); font-size: 9px; letter-spacing: 2px; color: var(--paper-dim); margin-top: 4px; }
+
+/* ─── Section panels ─── */
+.adm-body { flex: 1; overflow-y: auto; padding: 24px 32px 40px; }
+.panel { display: none; }
+.panel.is-on { display: block; }
+
+.panel-head {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 16px;
+}
+.panel-title { font-family: var(--font-title); font-size: 26px; color: var(--paper); letter-spacing: 2px; }
+
+/* table */
+.tbl-wrap { background: var(--bg2); border: 1px solid rgba(100,0,0,.2); overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th {
+  font-family: var(--font-mono); font-size: 9px; letter-spacing: 2px; text-transform: uppercase;
+  color: var(--paper-dim); padding: 10px 14px; text-align: left;
+  border-bottom: 1px solid rgba(100,0,0,.2); white-space: nowrap;
+}
+td { padding: 11px 14px; font-family: var(--font-mono); font-size: 11px; color: var(--paper-dim); border-bottom: 1px solid rgba(30,0,0,.4); }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: rgba(100,0,0,.06); }
+.badge { padding: 2px 8px; font-size: 9px; letter-spacing: 1px; font-family: var(--font-mono); }
+.badge-green { background: rgba(0,50,0,.4); color: var(--green); border: 1px solid rgba(0,100,0,.3); }
+.badge-red   { background: rgba(60,0,0,.4); color: var(--blood-glow); border: 1px solid rgba(120,0,0,.3); }
+.badge-gray  { background: rgba(30,30,30,.5); color: var(--paper-dim); border: 1px solid rgba(80,80,80,.3); }
+.badge-blue  { background: rgba(0,20,60,.4); color: #7fb3ff; border: 1px solid rgba(0,50,120,.3); }
+
+/* buttons */
+.btn-add {
+  padding: 11px 20px;
+  font-family: var(--font-ui); font-size: 11px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase;
+  background: var(--blood); border: 1px solid var(--blood-glow); color: #ffd0d0;
+  cursor: pointer; transition: all .2s;
+}
+.btn-add:hover { background: var(--blood2); box-shadow: 0 0 12px rgba(200,0,0,.4); }
+.btn-sm {
+  padding: 5px 10px; font-family: var(--font-mono); font-size: 9px; letter-spacing: 1px;
+  background: rgba(30,0,0,.6); border: 1px solid rgba(100,0,0,.3); color: var(--paper-dim);
+  cursor: pointer; transition: all .2s; margin-right: 4px;
+}
+.btn-sm:hover { border-color: var(--blood-glow); color: var(--blood-glow); }
+.btn-del { border-color: rgba(120,0,0,.3); }
+.btn-del:hover { background: rgba(80,0,0,.4); color: #ff8888; }
+
+/* ─── Modal ─── */
+.modal-bg {
+  display: none; position: fixed; inset: 0; z-index: 9990;
+  background: rgba(0,0,0,.8); align-items: center; justify-content: center;
+  padding: 20px;
+}
+.modal-bg.is-on { display: flex; }
+.modal {
+  background: var(--bg2); border: 1px solid rgba(120,0,0,.5);
+  box-shadow: 0 0 50px rgba(100,0,0,.3);
+  width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto;
+  position: relative;
+}
+.modal::before {
+  content: ''; position: absolute; top:0; left:0; right:0; height: 3px;
+  background: linear-gradient(90deg, var(--blood), var(--blood-glow), var(--blood));
+  box-shadow: 0 0 8px var(--blood);
+}
+.modal-head {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 18px 22px; border-bottom: 1px solid rgba(100,0,0,.2);
+}
+.modal-title { font-family: var(--font-title); font-size: 20px; color: var(--blood-glow); letter-spacing: 2px; }
+.modal-close {
+  font-size: 20px; color: var(--paper-dim); background: none; border: none;
+  cursor: pointer; line-height: 1; transition: color .2s;
+}
+.modal-close:hover { color: var(--blood-glow); }
+.modal-body { padding: 22px; }
+.field { margin-bottom: 16px; }
+.field label { display: block; font-family: var(--font-mono); font-size: 10px; letter-spacing: 2px; color: var(--paper-dim); text-transform: uppercase; margin-bottom: 7px; }
+.field input, .field select, .field textarea {
+  width: 100%; background: rgba(8,0,0,.9);
+  border: 1px solid rgba(100,0,0,.3); color: var(--paper);
+  padding: 11px 13px; font-family: var(--font-mono); font-size: 12px;
+  outline: none; transition: border-color .2s;
+}
+.field input:focus, .field select:focus, .field textarea:focus {
+  border-color: var(--blood-glow); box-shadow: 0 0 8px rgba(180,0,0,.15);
+}
+.field textarea { resize: vertical; min-height: 80px; }
+.field select option { background: #100000; }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.modal-foot { padding: 14px 22px; border-top: 1px solid rgba(100,0,0,.2); display: flex; gap: 10px; justify-content: flex-end; }
+.btn-cancel {
+  padding: 11px 20px; font-family: var(--font-ui); font-size: 11px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase;
+  background: transparent; border: 1px solid rgba(100,0,0,.3); color: var(--paper-dim); cursor: pointer; transition: all .2s;
+}
+.btn-cancel:hover { border-color: var(--paper-dim); color: var(--paper); }
+.toast {
+  position: fixed; bottom: 24px; right: 24px; z-index: 9999;
+  padding: 12px 20px; font-family: var(--font-mono); font-size: 11px; letter-spacing: 1px;
+  background: rgba(0,40,0,.9); border: 1px solid var(--green); color: var(--green);
+  box-shadow: 0 0 15px rgba(0,150,0,.3); transform: translateY(20px); opacity: 0;
+  transition: all .3s;
+}
+.toast.err { background: rgba(40,0,0,.9); border-color: var(--blood); color: var(--blood-glow); box-shadow: 0 0 15px rgba(150,0,0,.3); }
+.toast.show { transform: translateY(0); opacity: 1; }
+</style>
+</head>
+<body>
+<div class="scanlines"></div>
+<div class="vignette"></div>
+<canvas id="virusCanvas" aria-hidden="true"></canvas>
+
+<div class="adm">
+  <!-- Sidebar -->
+  <aside class="adm-side">
+    <div class="adm-brand">
+      <div class="adm-brand-title">B.I.O.</div>
+      <div class="adm-brand-sub">ADMIN PANEL v2.0</div>
+    </div>
+    <nav class="adm-nav">
+      <button class="adm-nav-btn is-on" data-tab="dashboard"><span class="adm-nav-icon">⌂</span>Dashboard</button>
+      <button class="adm-nav-btn" data-tab="characters"><span class="adm-nav-icon">☠</span>Personajlar</button>
+      <button class="adm-nav-btn" data-tab="films"><span class="adm-nav-icon">▶</span>Kinolar</button>
+      <button class="adm-nav-btn" data-tab="animations"><span class="adm-nav-icon">◉</span>Animatsiyalar</button>
+      <button class="adm-nav-btn" data-tab="games"><span class="adm-nav-icon">⬡</span>O'yinlar</button>
+      <button class="adm-nav-btn" data-tab="history"><span class="adm-nav-icon">⧖</span>Tarixi</button>
+    </nav>
+    <div class="adm-foot">
+      <button class="adm-logout" id="logoutBtn">⎋ CHIQISH</button>
+      <a class="adm-home-link" href="/">← Asosiy sayt</a>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <div class="adm-main">
+    <div class="adm-topbar">
+      <div class="adm-topbar-title" id="topTitle">DASHBOARD</div>
+      <div class="adm-status"><div class="adm-status-dot"></div><span id="clock"></span></div>
+    </div>
+
+    <!-- Stats row -->
+    <div class="stats-wrap" id="statsRow">
+      <div class="stat-box"><div class="stat-box-num" id="st-chars">—</div><div class="stat-box-label">Personajlar</div></div>
+      <div class="stat-box"><div class="stat-box-num" id="st-films">—</div><div class="stat-box-label">Kinolar</div></div>
+      <div class="stat-box"><div class="stat-box-num" id="st-games">—</div><div class="stat-box-label">O'yinlar</div></div>
+      <div class="stat-box"><div class="stat-box-num" id="st-anim">—</div><div class="stat-box-label">Animatsiyalar</div></div>
+      <div class="stat-box"><div class="stat-box-num" id="st-hist">—</div><div class="stat-box-label">Tarix voqealari</div></div>
+    </div>
+
+    <div class="adm-body">
+
+      <!-- DASHBOARD -->
+      <div class="panel is-on" id="tab-dashboard">
+        <p style="font-family:var(--font-mono);font-size:12px;color:var(--paper-dim);margin-top:10px;line-height:1.9;">
+          Chap menyudan bo'limni tanlang. Har bir bo'limda qo'shish, tahrirlash va o'chirish imkoni bor.<br>
+          Barcha ma'lumotlar MySQL database'ga saqlanadi.
+        </p>
+      </div>
+
+      <!-- CHARACTERS -->
+      <div class="panel" id="tab-characters">
+        <div class="panel-head">
+          <div class="panel-title">PERSONAJLAR</div>
+          <button class="btn-add" id="addCharBtn">+ QO'SHISH</button>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>ISM</th><th>TUR</th><th>O'YIN</th><th>STATUS</th><th>AMAL</th></tr></thead>
+            <tbody id="charsTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- FILMS -->
+      <div class="panel" id="tab-films">
+        <div class="panel-head">
+          <div class="panel-title">KINOLAR</div>
+          <button class="btn-add" id="addFilmBtn">+ QO'SHISH</button>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>NOMI</th><th>TUR</th><th>YIL</th><th>REJISSYOR</th><th>REYTING</th><th>AMAL</th></tr></thead>
+            <tbody id="filmsTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ANIMATIONS -->
+      <div class="panel" id="tab-animations">
+        <div class="panel-head">
+          <div class="panel-title">ANIMATSIYALAR</div>
+          <button class="btn-add" id="addAnimBtn">+ QO'SHISH</button>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>NOMI</th><th>TUR</th><th>YIL</th><th>AMAL</th></tr></thead>
+            <tbody id="animsTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- GAMES -->
+      <div class="panel" id="tab-games">
+        <div class="panel-head">
+          <div class="panel-title">O'YINLAR</div>
+          <button class="btn-add" id="addGameBtn">+ QO'SHISH</button>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>NOMI</th><th>QISM</th><th>YIL</th><th>PLATFORMA</th><th>REMAKE</th><th>AMAL</th></tr></thead>
+            <tbody id="gamesTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- HISTORY -->
+      <div class="panel" id="tab-history">
+        <div class="panel-head">
+          <div class="panel-title">TARIX VOQEALARI</div>
+          <button class="btn-add" id="addHistBtn">+ QO'SHISH</button>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>YIL</th><th>OY</th><th>VOQEA</th><th>KATEGORIYA</th><th>AMAL</th></tr></thead>
+            <tbody id="histTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div><!-- /adm-body -->
+  </div><!-- /adm-main -->
+</div><!-- /adm -->
+
+<!-- ======= MODALS ======= -->
+
+<!-- CHARACTER MODAL -->
+<div class="modal-bg" id="charModal">
+  <div class="modal">
+    <div class="modal-head">
+      <span class="modal-title" id="charModalTitle">PERSONAJ QO'SHISH</span>
+      <button class="modal-close" data-close="charModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="charId">
+      <div class="field"><label>Ism *</label><input id="charName" placeholder="Leon S. Kennedy"></div>
+      <div class="field-row">
+        <div class="field"><label>Tur *</label>
+          <select id="charType">
+            <option value="hero">Qahramon</option>
+            <option value="villain">Antagonist</option>
+            <option value="neutral">Neytral</option>
+            <option value="bow">B.O.W.</option>
+          </select>
+        </div>
+        <div class="field"><label>Status</label>
+          <select id="charStatus">
+            <option value="alive">Tirik</option>
+            <option value="dead">Vafot etgan</option>
+            <option value="unknown">Noma'lum</option>
+          </select>
+        </div>
+      </div>
+      <div class="field"><label>Birinchi o'yin</label><input id="charFirstGame" placeholder="Resident Evil 2"></div>
+      <div class="field"><label>Tavsif</label><textarea id="charDesc" rows="3"></textarea></div>
+      <div class="field"><label>Qobiliyatlar</label><textarea id="charAbil" rows="2"></textarea></div>
+      <div class="field"><label>Rasm URL (ixtiyoriy)</label><input id="charImg" placeholder="https://..."></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-cancel" data-close="charModal">BEKOR</button>
+      <button class="btn-add" id="charSaveBtn">SAQLASH</button>
+    </div>
+  </div>
+</div>
+
+<!-- FILM MODAL -->
+<div class="modal-bg" id="filmModal">
+  <div class="modal">
+    <div class="modal-head">
+      <span class="modal-title" id="filmModalTitle">KINO QO'SHISH</span>
+      <button class="modal-close" data-close="filmModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="filmId">
+      <div class="field"><label>Nomi *</label><input id="filmTitle" placeholder="Resident Evil"></div>
+      <div class="field-row">
+        <div class="field"><label>Tur</label>
+          <select id="filmType"><option value="film">Film</option><option value="serial">Serial</option></select>
+        </div>
+        <div class="field"><label>Yil</label><input id="filmYear" type="number" placeholder="2002"></div>
+      </div>
+      <div class="field"><label>Rejissyor</label><input id="filmDir" placeholder="Paul W.S. Anderson"></div>
+      <div class="field"><label>Reyting (0-10)</label><input id="filmRating" type="number" step="0.1" min="0" max="10" placeholder="7.5"></div>
+      <div class="field"><label>Tavsif</label><textarea id="filmDesc" rows="3"></textarea></div>
+      <div class="field"><label>Rasm URL</label><input id="filmImg" placeholder="https://..."></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-cancel" data-close="filmModal">BEKOR</button>
+      <button class="btn-add" id="filmSaveBtn">SAQLASH</button>
+    </div>
+  </div>
+</div>
+
+<!-- ANIMATION MODAL -->
+<div class="modal-bg" id="animModal">
+  <div class="modal">
+    <div class="modal-head">
+      <span class="modal-title" id="animModalTitle">ANIMATSIYA QO'SHISH</span>
+      <button class="modal-close" data-close="animModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="animId">
+      <div class="field"><label>Nomi *</label><input id="animTitle" placeholder="RE: Degeneration"></div>
+      <div class="field-row">
+        <div class="field"><label>Tur</label>
+          <select id="animType">
+            <option value="cg_film">CG Film</option>
+            <option value="anime">Anime</option>
+            <option value="series">Serial</option>
+          </select>
+        </div>
+        <div class="field"><label>Yil</label><input id="animYear" type="number" placeholder="2008"></div>
+      </div>
+      <div class="field"><label>Tavsif</label><textarea id="animDesc" rows="3"></textarea></div>
+      <div class="field"><label>Rasm URL</label><input id="animImg" placeholder="https://..."></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-cancel" data-close="animModal">BEKOR</button>
+      <button class="btn-add" id="animSaveBtn">SAQLASH</button>
+    </div>
+  </div>
+</div>
+
+<!-- GAME MODAL -->
+<div class="modal-bg" id="gameModal">
+  <div class="modal">
+    <div class="modal-head">
+      <span class="modal-title" id="gameModalTitle">O'YIN QO'SHISH</span>
+      <button class="modal-close" data-close="gameModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="gameId">
+      <div class="field"><label>Nomi *</label><input id="gameTitle" placeholder="Resident Evil 4"></div>
+      <div class="field-row">
+        <div class="field"><label>Qism raqami</label><input id="gamePart" type="number" placeholder="4"></div>
+        <div class="field"><label>Yil</label><input id="gameYear" type="number" placeholder="2005"></div>
+      </div>
+      <div class="field"><label>Platforma</label><input id="gamePlatform" placeholder="PS4, Xbox, PC"></div>
+      <div class="field"><label>Remake?</label>
+        <select id="gameRemake"><option value="0">Yo'q</option><option value="1">Ha (Remake)</option></select>
+      </div>
+      <div class="field"><label>Tavsif</label><textarea id="gameDesc" rows="3"></textarea></div>
+      <div class="field"><label>Rasm URL</label><input id="gameImg" placeholder="https://..."></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-cancel" data-close="gameModal">BEKOR</button>
+      <button class="btn-add" id="gameSaveBtn">SAQLASH</button>
+    </div>
+  </div>
+</div>
+
+<!-- HISTORY MODAL -->
+<div class="modal-bg" id="histModal">
+  <div class="modal">
+    <div class="modal-head">
+      <span class="modal-title" id="histModalTitle">VOQEA QO'SHISH</span>
+      <button class="modal-close" data-close="histModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="histId">
+      <div class="field"><label>Sarlavha *</label><input id="histTitle" placeholder="Raccoon City falokati"></div>
+      <div class="field-row">
+        <div class="field"><label>Yil *</label><input id="histYear" type="number" placeholder="1998"></div>
+        <div class="field"><label>Oy (1-12)</label><input id="histMonth" type="number" min="1" max="12" placeholder="9"></div>
+      </div>
+      <div class="field"><label>Kategoriya</label>
+        <select id="histCat">
+          <option value="umbrella">Umbrella</option>
+          <option value="outbreak">Epidemiya</option>
+          <option value="character">Personaj</option>
+          <option value="game_event">O'yin voqeasi</option>
+          <option value="other">Boshqa</option>
+        </select>
+      </div>
+      <div class="field"><label>Tavsif</label><textarea id="histDesc" rows="3"></textarea></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-cancel" data-close="histModal">BEKOR</button>
+      <button class="btn-add" id="histSaveBtn">SAQLASH</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script src="/js/main.js"></script>
+<script>
+// ── helpers ──────────────────────────────────────────
+const $ = id => document.getElementById(id);
+const toast = (msg, err=false) => {
+  const t = $('toast');
+  t.textContent = msg;
+  t.className = 'toast' + (err?' err':'');
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+};
+const openModal  = id => $(id).classList.add('is-on');
+const closeModal = id => $(id).classList.remove('is-on');
+document.querySelectorAll('[data-close]').forEach(b =>
+  b.addEventListener('click', () => closeModal(b.dataset.close)));
+document.querySelectorAll('.modal-bg').forEach(m =>
+  m.addEventListener('click', e => { if (e.target===m) m.classList.remove('is-on'); }));
+
+// clock
+setInterval(() => $('clock').textContent = new Date().toLocaleTimeString('uz-UZ'), 1000);
+
+// logout
+$('logoutBtn').addEventListener('click', async () => {
+  await fetch('/admin/logout', {method:'POST'});
+  location.href = '/';
+});
+
+// ── Tab switching ─────────────────────────────────────
+const TABS = { dashboard:'DASHBOARD', characters:'PERSONAJLAR', films:'KINOLAR',
+               animations:'ANIMATSIYALAR', games:"O'YINLAR", history:'TARIX' };
+document.querySelectorAll('.adm-nav-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.adm-nav-btn').forEach(b=>b.classList.remove('is-on'));
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('is-on'));
+    btn.classList.add('is-on');
+    const tab = btn.dataset.tab;
+    $('tab-'+tab).classList.add('is-on');
+    $('topTitle').textContent = TABS[tab];
+    if (tab!=='dashboard') loadData(tab);
+  });
+});
+
+// ── Load stats ────────────────────────────────────────
+async function loadStats() {
+  const endpoints = {chars:'characters',films:'films',games:'games',anim:'animations',hist:'history'};
+  for (const [key, ep] of Object.entries(endpoints)) {
+    try {
+      const r = await fetch('/admin/data/'+ep);
+      const d = await r.json();
+      $('st-'+key).textContent = Array.isArray(d) ? d.length : '—';
+    } catch {}
+  }
+}
+loadStats();
+
+// ── Generic load ──────────────────────────────────────
+async function loadData(tab) {
+  const map = { characters:renderChars, films:renderFilms,
+                animations:renderAnims, games:renderGames, history:renderHist };
+  try {
+    const r = await fetch('/admin/data/'+tab);
+    const d = await r.json();
+    map[tab] && map[tab](d);
+  } catch(e) { toast('Yuklashda xatolik', true); }
+}
+
+// ── CHARACTERS ───────────────────────────────────────
+function renderChars(data) {
+  const typeLabel = {hero:'Qahramon',villain:'Antagonist',neutral:'Neytral',bow:'B.O.W.'};
+  const stBadge   = {alive:'badge-green',dead:'badge-red',unknown:'badge-gray'};
+  const stLabel   = {alive:'Tirik',dead:'Vafot etgan',unknown:"Noma'lum"};
+  $('charsTbody').innerHTML = data.map(c => `
+    <tr>
+      <td>${c.id}</td><td>${c.name}</td>
+      <td>${typeLabel[c.type]||c.type}</td>
+      <td>${c.first_game||'—'}</td>
+      <td><span class="badge ${stBadge[c.status]||'badge-gray'}">${stLabel[c.status]||c.status}</span></td>
+      <td>
+        <button class="btn-sm" onclick="editChar(${c.id})">TAHRIRLASH</button>
+        <button class="btn-sm btn-del" onclick="delChar(${c.id})">O'CHIRISH</button>
+      </td>
+    </tr>`).join('');
+}
+let charsCache = [];
+$('addCharBtn').addEventListener('click', () => {
+  $('charId').value=''; $('charName').value=''; $('charType').value='hero';
+  $('charStatus').value='alive'; $('charFirstGame').value='';
+  $('charDesc').value=''; $('charAbil').value=''; $('charImg').value='';
+  $('charModalTitle').textContent = 'PERSONAJ QO\'SHISH';
+  openModal('charModal');
+});
+window.editChar = id => {
+  fetch('/admin/data/characters').then(r=>r.json()).then(data => {
+    const c = data.find(x=>x.id===id); if(!c) return;
+    $('charId').value=c.id; $('charName').value=c.name;
+    $('charType').value=c.type; $('charStatus').value=c.status;
+    $('charFirstGame').value=c.first_game||''; $('charDesc').value=c.description||'';
+    $('charAbil').value=c.abilities||''; $('charImg').value=c.image_url||'';
+    $('charModalTitle').textContent = 'PERSONAJNI TAHRIRLASH';
+    openModal('charModal');
+  });
+};
+window.delChar = async id => {
+  if (!confirm('O\'chirishni tasdiqlaysizmi?')) return;
+  const r = await fetch('/admin/data/characters/'+id, {method:'DELETE'});
+  const d = await r.json();
+  if (d.success) { toast('✓ O\'chirildi'); loadData('characters'); loadStats(); }
+  else toast('Xatolik!', true);
+};
+$('charSaveBtn').addEventListener('click', async () => {
+  const id = $('charId').value;
+  const body = {
+    name:$('charName').value, type:$('charType').value,
+    first_game:$('charFirstGame').value, description:$('charDesc').value,
+    abilities:$('charAbil').value, status:$('charStatus').value,
+    image_url:$('charImg').value
+  };
+  if (!body.name) return toast("Ism kiritish majburiy!", true);
+  const r = await fetch('/admin/data/characters'+(id?'/'+id:''),
+    {method:id?'PUT':'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
+  const d = await r.json();
+  if (d.success) { toast('✓ Saqlandi'); closeModal('charModal'); loadData('characters'); loadStats(); }
+  else toast('Xatolik!', true);
+});
+
+// ── FILMS ─────────────────────────────────────────────
+function renderFilms(data) {
+  $('filmsTbody').innerHTML = data.map(f => `
+    <tr>
+      <td>${f.id}</td><td>${f.title}</td>
+      <td><span class="badge badge-blue">${f.type==='film'?'Film':'Serial'}</span></td>
+      <td>${f.year||'—'}</td><td>${f.director||'—'}</td>
+      <td>${f.rating||'—'}</td>
+      <td>
+        <button class="btn-sm" onclick="editFilm(${f.id})">TAHRIRLASH</button>
+        <button class="btn-sm btn-del" onclick="delFilm(${f.id})">O'CHIRISH</button>
+      </td>
+    </tr>`).join('');
+}
+$('addFilmBtn').addEventListener('click', () => {
+  $('filmId').value=''; $('filmTitle').value=''; $('filmType').value='film';
+  $('filmYear').value=''; $('filmDir').value=''; $('filmRating').value='';
+  $('filmDesc').value=''; $('filmImg').value='';
+  $('filmModalTitle').textContent = 'KINO QO\'SHISH';
+  openModal('filmModal');
+});
+window.editFilm = id => {
+  fetch('/admin/data/films').then(r=>r.json()).then(data => {
+    const f = data.find(x=>x.id===id); if(!f) return;
+    $('filmId').value=f.id; $('filmTitle').value=f.title; $('filmType').value=f.type;
+    $('filmYear').value=f.year||''; $('filmDir').value=f.director||'';
+    $('filmRating').value=f.rating||''; $('filmDesc').value=f.description||'';
+    $('filmImg').value=f.image_url||'';
+    $('filmModalTitle').textContent = 'KINONI TAHRIRLASH';
+    openModal('filmModal');
+  });
+};
+window.delFilm = async id => {
+  if (!confirm("O'chirishni tasdiqlaysizmi?")) return;
+  const r = await fetch('/admin/data/films/'+id, {method:'DELETE'});
+  const d = await r.json();
+  if(d.success){toast('✓ O\'chirildi'); loadData('films'); loadStats();}
+  else toast('Xatolik!',true);
+};
+$('filmSaveBtn').addEventListener('click', async () => {
+  const id = $('filmId').value;
+  const body = { title:$('filmTitle').value, type:$('filmType').value,
+    year:$('filmYear').value, director:$('filmDir').value,
+    rating:$('filmRating').value, description:$('filmDesc').value,
+    image_url:$('filmImg').value };
+  if(!body.title) return toast("Nomi kiritish majburiy!", true);
+  const r = await fetch('/admin/data/films'+(id?'/'+id:''),
+    {method:id?'PUT':'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
+  const d = await r.json();
+  if(d.success){toast('✓ Saqlandi'); closeModal('filmModal'); loadData('films'); loadStats();}
+  else toast('Xatolik!',true);
+});
+
+// ── ANIMATIONS ────────────────────────────────────────
+function renderAnims(data) {
+  const typeLabel = {cg_film:'CG Film', anime:'Anime', series:'Serial'};
+  $('animsTbody').innerHTML = data.map(a => `
+    <tr>
+      <td>${a.id}</td><td>${a.title}</td>
+      <td><span class="badge badge-blue">${typeLabel[a.type]||a.type}</span></td>
+      <td>${a.year||'—'}</td>
+      <td>
+        <button class="btn-sm" onclick="editAnim(${a.id})">TAHRIRLASH</button>
+        <button class="btn-sm btn-del" onclick="delAnim(${a.id})">O'CHIRISH</button>
+      </td>
+    </tr>`).join('');
+}
+$('addAnimBtn').addEventListener('click', () => {
+  $('animId').value=''; $('animTitle').value=''; $('animType').value='cg_film';
+  $('animYear').value=''; $('animDesc').value=''; $('animImg').value='';
+  $('animModalTitle').textContent = 'ANIMATSIYA QO\'SHISH';
+  openModal('animModal');
+});
+window.editAnim = id => {
+  fetch('/admin/data/animations').then(r=>r.json()).then(data => {
+    const a = data.find(x=>x.id===id); if(!a) return;
+    $('animId').value=a.id; $('animTitle').value=a.title; $('animType').value=a.type;
+    $('animYear').value=a.year||''; $('animDesc').value=a.description||'';
+    $('animImg').value=a.image_url||'';
+    $('animModalTitle').textContent = 'ANIMATSIYANI TAHRIRLASH';
+    openModal('animModal');
+  });
+};
+window.delAnim = async id => {
+  if(!confirm("O'chirishni tasdiqlaysizmi?")) return;
+  const r = await fetch('/admin/data/animations/'+id, {method:'DELETE'});
+  const d = await r.json();
+  if(d.success){toast('✓ O\'chirildi'); loadData('animations'); loadStats();}
+  else toast('Xatolik!',true);
+};
+$('animSaveBtn').addEventListener('click', async () => {
+  const id = $('animId').value;
+  const body = { title:$('animTitle').value, type:$('animType').value,
+    year:$('animYear').value, description:$('animDesc').value,
+    image_url:$('animImg').value };
+  if(!body.title) return toast("Nomi kiritish majburiy!", true);
+  const r = await fetch('/admin/data/animations'+(id?'/'+id:''),
+    {method:id?'PUT':'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
+  const d = await r.json();
+  if(d.success){toast('✓ Saqlandi'); closeModal('animModal'); loadData('animations'); loadStats();}
+  else toast('Xatolik!',true);
+});
+
+// ── GAMES ────────────────────────────────────────────
+function renderGames(data) {
+  $('gamesTbody').innerHTML = data.map(g => `
+    <tr>
+      <td>${g.id}</td><td>${g.title}</td>
+      <td>${g.part_number||'—'}</td><td>${g.year||'—'}</td>
+      <td>${g.platform||'—'}</td>
+      <td>${g.is_remake?'<span class="badge badge-blue">REMAKE</span>':'—'}</td>
+      <td>
+        <button class="btn-sm" onclick="editGame(${g.id})">TAHRIRLASH</button>
+        <button class="btn-sm btn-del" onclick="delGame(${g.id})">O'CHIRISH</button>
+      </td>
+    </tr>`).join('');
+}
+$('addGameBtn').addEventListener('click', () => {
+  $('gameId').value=''; $('gameTitle').value=''; $('gamePart').value='';
+  $('gameYear').value=''; $('gamePlatform').value=''; $('gameRemake').value='0';
+  $('gameDesc').value=''; $('gameImg').value='';
+  $('gameModalTitle').textContent = "O'YIN QO'SHISH";
+  openModal('gameModal');
+});
+window.editGame = id => {
+  fetch('/admin/data/games').then(r=>r.json()).then(data => {
+    const g = data.find(x=>x.id===id); if(!g) return;
+    $('gameId').value=g.id; $('gameTitle').value=g.title;
+    $('gamePart').value=g.part_number||''; $('gameYear').value=g.year||'';
+    $('gamePlatform').value=g.platform||''; $('gameRemake').value=g.is_remake?'1':'0';
+    $('gameDesc').value=g.description||''; $('gameImg').value=g.image_url||'';
+    $('gameModalTitle').textContent = "O'YINNI TAHRIRLASH";
+    openModal('gameModal');
+  });
+};
+window.delGame = async id => {
+  if(!confirm("O'chirishni tasdiqlaysizmi?")) return;
+  const r = await fetch('/admin/data/games/'+id, {method:'DELETE'});
+  const d = await r.json();
+  if(d.success){toast('✓ O\'chirildi'); loadData('games'); loadStats();}
+  else toast('Xatolik!',true);
+};
+$('gameSaveBtn').addEventListener('click', async () => {
+  const id = $('gameId').value;
+  const body = { title:$('gameTitle').value, part_number:$('gamePart').value,
+    year:$('gameYear').value, platform:$('gamePlatform').value,
+    is_remake:$('gameRemake').value, description:$('gameDesc').value,
+    image_url:$('gameImg').value };
+  if(!body.title) return toast("Nomi kiritish majburiy!", true);
+  const r = await fetch('/admin/data/games'+(id?'/'+id:''),
+    {method:id?'PUT':'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
+  const d = await r.json();
+  if(d.success){toast('✓ Saqlandi'); closeModal('gameModal'); loadData('games'); loadStats();}
+  else toast('Xatolik!',true);
+});
+
+// ── HISTORY ───────────────────────────────────────────
+function renderHist(data) {
+  const catLabel = {umbrella:'Umbrella',outbreak:'Epidemiya',character:'Personaj',
+                    game_event:"O'yin",other:'Boshqa'};
+  const catBadge = {umbrella:'badge-red',outbreak:'badge-red',character:'badge-blue',
+                    game_event:'badge-green',other:'badge-gray'};
+  $('histTbody').innerHTML = data.map(h => `
+    <tr>
+      <td>${h.id}</td><td>${h.year}</td><td>${h.month||'—'}</td>
+      <td>${h.title}</td>
+      <td><span class="badge ${catBadge[h.category]||'badge-gray'}">${catLabel[h.category]||h.category}</span></td>
+      <td>
+        <button class="btn-sm" onclick="editHist(${h.id})">TAHRIRLASH</button>
+        <button class="btn-sm btn-del" onclick="delHist(${h.id})">O'CHIRISH</button>
+      </td>
+    </tr>`).join('');
+}
+$('addHistBtn').addEventListener('click', () => {
+  $('histId').value=''; $('histTitle').value=''; $('histYear').value='';
+  $('histMonth').value=''; $('histCat').value='other'; $('histDesc').value='';
+  $('histModalTitle').textContent = "VOQEA QO'SHISH";
+  openModal('histModal');
+});
+window.editHist = id => {
+  fetch('/admin/data/history').then(r=>r.json()).then(data => {
+    const h = data.find(x=>x.id===id); if(!h) return;
+    $('histId').value=h.id; $('histTitle').value=h.title;
+    $('histYear').value=h.year; $('histMonth').value=h.month||'';
+    $('histCat').value=h.category; $('histDesc').value=h.description||'';
+    $('histModalTitle').textContent = 'VOQEANI TAHRIRLASH';
+    openModal('histModal');
+  });
+};
+window.delHist = async id => {
+  if(!confirm("O'chirishni tasdiqlaysizmi?")) return;
+  const r = await fetch('/admin/data/history/'+id, {method:'DELETE'});
+  const d = await r.json();
+  if(d.success){toast('✓ O\'chirildi'); loadData('history'); loadStats();}
+  else toast('Xatolik!',true);
+};
+$('histSaveBtn').addEventListener('click', async () => {
+  const id = $('histId').value;
+  const body = { title:$('histTitle').value, year:$('histYear').value,
+    month:$('histMonth').value, category:$('histCat').value,
+    description:$('histDesc').value };
+  if(!body.title||!body.year) return toast("Sarlavha va yil majburiy!", true);
+  const r = await fetch('/admin/data/history'+(id?'/'+id:''),
+    {method:id?'PUT':'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
+  const d = await r.json();
+  if(d.success){toast('✓ Saqlandi'); closeModal('histModal'); loadData('history'); loadStats();}
+  else toast('Xatolik!',true);
+});
+</script>
+</body>
+</html>

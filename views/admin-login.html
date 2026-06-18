@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>B.I.O. ARCHIVE — Tizimga kirish</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Creepster&family=Share+Tech+Mono&family=Oswald:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/main.css">
+<style>
+.login-wrap {
+  min-height: 100vh; display: flex; align-items: center; justify-content: center;
+  padding: 24px; background: var(--bg);
+  position: relative; z-index: 10;
+}
+.login-card {
+  width: 100%; max-width: 420px;
+  background: var(--bg2);
+  border: 1px solid rgba(100,0,0,0.4);
+  box-shadow: 0 0 50px rgba(80,0,0,0.3);
+  position: relative; overflow: hidden;
+}
+.login-card::before {
+  content: '';
+  position: absolute; top:0; left:0; right:0; height: 3px;
+  background: linear-gradient(90deg, var(--blood), var(--blood-glow), var(--blood));
+  box-shadow: 0 0 10px var(--blood);
+}
+.login-top {
+  height: 8px;
+  background: repeating-linear-gradient(135deg, var(--blood) 0 8px, #1a0000 8px 16px);
+  opacity: 0.4;
+}
+.login-body { padding: 42px 36px; }
+.login-icon {
+  width: 60px; height: 60px; margin: 0 auto 20px;
+  color: var(--blood-glow);
+  filter: drop-shadow(0 0 10px var(--blood));
+  animation: spinSlow 60s linear infinite;
+  display: block;
+}
+.login-title {
+  font-family: var(--font-title); font-size: 28px;
+  letter-spacing: 4px; text-align: center;
+  color: var(--blood-glow);
+  text-shadow: 0 0 15px var(--blood);
+  margin-bottom: 6px;
+}
+.login-sub {
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: 3px;
+  color: var(--paper-dim); text-align: center;
+  margin-bottom: 32px;
+}
+.form-group { margin-bottom: 18px; }
+.form-label {
+  display: block; margin-bottom: 7px;
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: 2px;
+  color: var(--paper-dim); text-transform: uppercase;
+}
+.form-input {
+  width: 100%;
+  background: rgba(10,0,0,0.8);
+  border: 1px solid rgba(100,0,0,0.3);
+  color: var(--paper);
+  padding: 13px 14px;
+  font-family: var(--font-mono); font-size: 13px;
+  outline: none; transition: border-color 0.2s, box-shadow 0.2s;
+}
+.form-input:focus {
+  border-color: var(--blood-glow);
+  box-shadow: 0 0 10px rgba(180,0,0,0.2);
+}
+.form-input::placeholder { color: rgba(120,80,80,0.4); }
+.login-btn {
+  width: 100%; padding: 15px;
+  background: var(--blood); border: 1px solid var(--blood-glow);
+  color: #ffd0d0;
+  font-family: var(--font-ui); font-size: 13px; font-weight: 600;
+  letter-spacing: 4px; text-transform: uppercase;
+  cursor: pointer; transition: all 0.2s; margin-top: 6px;
+}
+.login-btn:hover {
+  background: var(--blood2);
+  box-shadow: 0 0 20px rgba(200,0,0,0.4);
+}
+.login-btn:active { transform: scale(0.99); }
+.login-error {
+  display: none; margin-top: 14px; padding: 10px 14px;
+  background: rgba(100,0,0,0.2); border: 1px solid rgba(180,0,0,0.3);
+  font-family: var(--font-mono); font-size: 11px; letter-spacing: 1px;
+  color: #ff8888; text-align: center;
+}
+.login-error.visible { display: block; animation: shakeX 0.4s ease; }
+@keyframes shakeX {
+  0%,100% { transform: translateX(0); }
+  25%      { transform: translateX(-8px); }
+  75%      { transform: translateX(8px); }
+}
+.login-back {
+  display: block; text-align: center; margin-top: 20px;
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: 2px;
+  color: rgba(100,70,70,0.6); text-decoration: none;
+  transition: color 0.2s;
+}
+.login-back:hover { color: var(--blood-glow); }
+.login-warning {
+  margin-top: 20px; padding: 10px; text-align: center;
+  border: 1px solid rgba(100,0,0,0.2);
+  font-family: var(--font-mono); font-size: 9px; letter-spacing: 2px;
+  color: rgba(150,80,80,0.5);
+}
+</style>
+</head>
+<body>
+<div class="scanlines"></div>
+<div class="vignette"></div>
+<div class="red-fog"></div>
+<div class="blood-container" aria-hidden="true">
+  <div class="blood-drip" style="left:20%;animation-delay:0.5s;height:80px"></div>
+  <div class="blood-drip" style="left:50%;animation-delay:1.5s;height:100px"></div>
+  <div class="blood-drip" style="left:80%;animation-delay:0.8s;height:70px"></div>
+</div>
+<canvas id="virusCanvas" aria-hidden="true"></canvas>
+
+<div class="login-wrap">
+  <div class="login-card">
+    <div class="login-top"></div>
+    <div class="login-body">
+      <svg class="login-icon" viewBox="0 0 100 100" fill="currentColor">
+        <mask id="lm"><rect width="100" height="100" fill="#fff"/>
+          <circle cx="50" cy="38" r="11" fill="#000"/>
+          <circle cx="61" cy="57" r="11" fill="#000"/>
+          <circle cx="39" cy="57" r="11" fill="#000"/>
+        </mask>
+        <g mask="url(#lm)">
+          <circle cx="50" cy="30" r="16"/>
+          <circle cx="68" cy="61" r="16"/>
+          <circle cx="32" cy="61" r="16"/>
+        </g>
+        <circle cx="50" cy="50" r="8"/>
+      </svg>
+
+      <h1 class="login-title">KIRISH</h1>
+      <p class="login-sub">// ADMIN PANEL — CHEKLANGAN HUDUD</p>
+
+      <form id="loginForm" autocomplete="off">
+        <div class="form-group">
+          <label class="form-label" for="username">Foydalanuvchi nomi</label>
+          <input class="form-input" type="text" id="username" name="username"
+            placeholder="admin" autocomplete="username" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="password">Parol</label>
+          <input class="form-input" type="password" id="password" name="password"
+            placeholder="••••••••••••" autocomplete="current-password" required>
+        </div>
+        <button class="login-btn" type="submit">TIZIMGA KIRISH</button>
+        <div class="login-error" id="loginError"></div>
+      </form>
+
+      <div class="login-warning">⚠ RUXSATSIZ KIRISH URINISHI QAYD ETILADI ⚠</div>
+      <a class="login-back" href="/">← ASOSIY SAHIFAGA QAYTISH</a>
+    </div>
+  </div>
+</div>
+
+<script src="/js/main.js"></script>
+<script>
+  document.getElementById('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const errEl = document.getElementById('loginError');
+    const btn   = e.target.querySelector('.login-btn');
+
+    btn.textContent = 'TEKSHIRILMOQDA...';
+    btn.disabled = true;
+    errEl.classList.remove('visible');
+
+    const res = await fetch('/admin/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        username: document.getElementById('username').value,
+        password: document.getElementById('password').value
+      })
+    });
+    const data = await res.json();
+
+    if (data.success) {
+      btn.textContent = 'KIRISH MUVAFFAQIYATLI...';
+      window.location.href = data.redirect;
+    } else {
+      errEl.textContent = data.error || 'Kirish rad etildi.';
+      errEl.classList.add('visible');
+      btn.textContent = 'TIZIMGA KIRISH';
+      btn.disabled = false;
+    }
+  });
+</script>
+</body>
+</html>

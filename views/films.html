@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>B.I.O. ARCHIVE — Kinolar</title>
+<link href="https://fonts.googleapis.com/css2?family=Creepster&family=Share+Tech+Mono&family=Oswald:wght@400;600&family=Special+Elite&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/main.css">
+<style>
+.page-hero{padding:80px 60px 40px;position:relative;z-index:10;border-bottom:1px solid rgba(100,0,0,.2);}
+.page-eyebrow{font-family:var(--font-mono);font-size:10px;letter-spacing:3px;color:var(--blood-glow);margin-bottom:10px;display:block;}
+.page-title{font-family:var(--font-title);font-size:clamp(40px,6vw,80px);color:var(--paper);letter-spacing:4px;line-height:1;}
+.page-title span{color:var(--blood-glow);text-shadow:0 0 15px var(--blood);}
+.page-count{font-family:var(--font-mono);font-size:11px;letter-spacing:2px;color:var(--paper-dim);margin-top:10px;}
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:2px;background:rgba(100,0,0,.08);padding:2px;margin:30px 60px;position:relative;z-index:10;}
+.film-card{background:var(--panel);padding:28px 24px;position:relative;overflow:hidden;transition:background .25s,transform .2s;}
+.film-card:hover{background:rgba(15,0,0,.98);transform:translateY(-2px);}
+.film-card::before,.film-card::after{content:'';position:absolute;width:12px;height:12px;transition:all .25s;}
+.film-card::before{top:6px;left:6px;border-top:1px solid rgba(150,0,0,.4);border-left:1px solid rgba(150,0,0,.4);}
+.film-card::after{bottom:6px;right:6px;border-bottom:1px solid rgba(150,0,0,.4);border-right:1px solid rgba(150,0,0,.4);}
+.film-card:hover::before,.film-card:hover::after{border-color:var(--blood-glow);width:16px;height:16px;}
+.film-year{font-family:var(--font-mono);font-size:11px;letter-spacing:2px;color:var(--blood-glow);margin-bottom:8px;}
+.film-title{font-family:var(--font-title);font-size:22px;letter-spacing:2px;color:var(--paper);margin-bottom:6px;line-height:1.2;}
+.film-card:hover .film-title{color:#fff;}
+.film-director{font-family:var(--font-mono);font-size:10px;color:var(--paper-dim);margin-bottom:12px;}
+.film-desc{font-family:var(--font-body);font-size:13px;line-height:1.75;color:var(--paper-dim);margin-bottom:14px;}
+.film-rating{display:flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:11px;color:var(--paper-dim);}
+.rating-val{font-family:var(--font-title);font-size:22px;color:var(--blood-glow);text-shadow:0 0 8px var(--blood);}
+.film-type-badge{display:inline-block;padding:3px 10px;font-family:var(--font-mono);font-size:9px;letter-spacing:2px;margin-bottom:12px;border:1px solid rgba(0,80,200,.3);color:#7fb3ff;background:rgba(0,30,80,.3);}
+.empty-state{grid-column:1/-1;padding:60px;text-align:center;font-family:var(--font-mono);font-size:12px;letter-spacing:2px;color:var(--paper-dim);}
+@media(max-width:768px){.page-hero{padding:80px 24px 40px;}.cards-grid{margin:20px 0;}}
+</style>
+</head>
+<body>
+<div class="scanlines"></div><div class="vignette"></div><div class="red-fog"></div>
+<div class="blood-container" aria-hidden="true">
+  <div class="blood-drip" style="left:15%;animation-delay:0.3s;height:85px"></div>
+  <div class="blood-drip" style="left:50%;animation-delay:1s;height:100px"></div>
+  <div class="blood-drip" style="left:80%;animation-delay:0.7s;height:75px"></div>
+</div>
+<canvas id="virusCanvas" aria-hidden="true"></canvas>
+<button class="sidebar-toggle" id="sidebarToggle"><div class="toggle-icon"><span></span><span></span><span></span></div></button>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand"><div class="brand-symbol"><svg class="biohazard-spin" viewBox="0 0 100 100" fill="currentColor"><mask id="bm3"><rect width="100" height="100" fill="#fff"/><circle cx="50" cy="38" r="11" fill="#000"/><circle cx="61" cy="57" r="11" fill="#000"/><circle cx="39" cy="57" r="11" fill="#000"/></mask><g mask="url(#bm3)"><circle cx="50" cy="30" r="16"/><circle cx="68" cy="61" r="16"/><circle cx="32" cy="61" r="16"/></g><circle cx="50" cy="50" r="8"/></svg></div><div class="brand-text"><span class="brand-main">B.I.O.</span><span class="brand-sub">ARCHIVE v2.0</span></div></div>
+  <div class="sidebar-status"><div class="status-line"><span class="status-dot pulse-red"></span><span>XAVF DARAJASI: KRITIK</span></div><div class="status-line"><span class="status-dot pulse-green"></span><span>AI MODULI: FAOL</span></div></div>
+  <nav class="sidebar-nav"><span class="nav-section-label">// NAVIGATSIYA</span>
+    <a class="nav-link" href="/"><div class="nav-icon">⌂</div><div class="nav-info"><span class="nav-name">BOSH SAHIFA</span><span class="nav-desc">Arxiv asosiy tizimi</span></div></a>
+    <a class="nav-link" href="/#ai-section"><div class="nav-icon">◈</div><div class="nav-info"><span class="nav-name">AI TAHLILCHI</span><span class="nav-desc">Neural network</span></div><span class="nav-badge">LIVE</span></a>
+    <a class="nav-link" href="/characters"><div class="nav-icon">☠</div><div class="nav-info"><span class="nav-name">PERSONAJLAR</span><span class="nav-desc">Dossier</span></div></a>
+    <a class="nav-link active" href="/films"><div class="nav-icon">▶</div><div class="nav-info"><span class="nav-name">KINOLAR</span><span class="nav-desc">Film va seriallar</span></div></a>
+    <a class="nav-link" href="/animations"><div class="nav-icon">◉</div><div class="nav-info"><span class="nav-name">ANIMATSIYALAR</span><span class="nav-desc">CG va anime</span></div></a>
+    <a class="nav-link" href="/games"><div class="nav-icon">⬡</div><div class="nav-info"><span class="nav-name">O'YINLAR</span><span class="nav-desc">Barcha qismlar</span></div></a>
+    <a class="nav-link" href="/history"><div class="nav-icon">⧖</div><div class="nav-info"><span class="nav-name">TARIXI</span><span class="nav-desc">Xronologiya</span></div></a>
+  </nav>
+  <div class="sidebar-admin"><div class="hazard-stripe"></div><a class="nav-link nav-admin" href="/admin/login"><div class="nav-icon">⚿</div><div class="nav-info"><span class="nav-name">ADMIN PANEL</span><span class="nav-desc">Cheklangan kirish</span></div></a></div>
+  <div class="sidebar-footer"><span class="sidebar-footer-text">© Norasmiy fan-loyiha</span></div>
+</aside>
+<main class="main-content">
+  <div class="ticker-wrap" aria-hidden="true"><div class="ticker-inner"><div class="ticker-track"><span>▶ FILMOTEKA OCHILDI</span><span>⚠ 6 TA FILM + SERIALLAR</span><span>▶ MILLA JOVOVICH SERIYASI</span><span>⚠ NETFLIX ADAPTATSIYALARI</span><span>▶ FILMOTEKA OCHILDI</span><span>⚠ 6 TA FILM + SERIALLAR</span></div></div></div>
+  <div class="page-hero">
+    <span class="page-eyebrow">// FAYL 003 — KINO ARXIVI</span>
+    <h1 class="page-title">KINO<br><span>ARXIVI</span></h1>
+    <p class="page-count" id="filmCount">Yuklanmoqda...</p>
+  </div>
+  <div class="cards-grid" id="filmsGrid"><div class="empty-state">// MA'LUMOTLAR YUKLANMOQDA...</div></div>
+  <div style="height:60px"></div>
+</main>
+<script src="/js/main.js"></script>
+<script>
+async function loadFilms() {
+  const res = await fetch('/api/films');
+  const data = await res.json();
+  document.getElementById('filmCount').textContent = `// ${data.length} ta film/serial`;
+  const grid = document.getElementById('filmsGrid');
+  if (!data.length) { grid.innerHTML = '<div class="empty-state">// FILMLAR TOPILMADI</div>'; return; }
+  grid.innerHTML = data.map(f => `
+    <div class="film-card">
+      <span class="film-type-badge">${f.type === 'film' ? 'FILM' : 'SERIAL'}</span>
+      <div class="film-year">// ${f.year || '—'}</div>
+      <h2 class="film-title">${f.title}</h2>
+      <div class="film-director">Rejissyor: ${f.director || '—'}</div>
+      <p class="film-desc">${f.description || ''}</p>
+      <div class="film-rating"><span class="rating-val">${f.rating || '—'}</span><span>/ 10 reyting</span></div>
+    </div>`).join('');
+}
+loadFilms();
+</script>
+</body></html>

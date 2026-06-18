@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>B.I.O. ARCHIVE — Tarix</title>
+<link href="https://fonts.googleapis.com/css2?family=Creepster&family=Share+Tech+Mono&family=Oswald:wght@400;600&family=Special+Elite&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/main.css">
+<style>
+.page-hero{padding:80px 60px 40px;position:relative;z-index:10;border-bottom:1px solid rgba(100,0,0,.2);}
+.page-eyebrow{font-family:var(--font-mono);font-size:10px;letter-spacing:3px;color:var(--blood-glow);margin-bottom:10px;display:block;}
+.page-title{font-family:var(--font-title);font-size:clamp(40px,6vw,80px);color:var(--paper);letter-spacing:4px;line-height:1;}
+.page-title span{color:var(--blood-glow);text-shadow:0 0 15px var(--blood);}
+.page-count{font-family:var(--font-mono);font-size:11px;letter-spacing:2px;color:var(--paper-dim);margin-top:10px;}
+.timeline{margin:30px 60px;position:relative;z-index:10;padding-bottom:60px;}
+.timeline::before{content:'';position:absolute;left:0;top:0;bottom:0;width:1px;background:linear-gradient(180deg,var(--blood),rgba(100,0,0,.2) 90%,transparent);}
+.tl-item{display:flex;gap:28px;margin-bottom:0;position:relative;padding:28px 0 28px 30px;}
+.tl-item::before{content:'';position:absolute;left:-5px;top:36px;width:11px;height:11px;border-radius:50%;background:var(--blood);box-shadow:0 0 8px var(--blood);border:1px solid var(--blood-glow);}
+.tl-item:hover::before{background:var(--blood-glow);box-shadow:0 0 14px var(--blood-glow);}
+.tl-date{flex-shrink:0;width:60px;text-align:right;padding-top:2px;}
+.tl-year{font-family:var(--font-title);font-size:22px;color:var(--blood-glow);text-shadow:0 0 8px var(--blood);line-height:1;}
+.tl-month{font-family:var(--font-mono);font-size:9px;color:var(--paper-dim);letter-spacing:1px;}
+.tl-content{flex:1;background:var(--panel);border:1px solid rgba(100,0,0,.2);padding:20px 22px;transition:border-color .25s,background .25s;}
+.tl-item:hover .tl-content{border-color:rgba(150,0,0,.4);background:rgba(12,0,0,.95);}
+.tl-cat{display:inline-block;padding:2px 8px;font-family:var(--font-mono);font-size:9px;letter-spacing:2px;margin-bottom:10px;border:1px solid;}
+.cat-umbrella{color:var(--blood-glow);border-color:rgba(150,0,0,.3);background:rgba(60,0,0,.3);}
+.cat-outbreak{color:#ff8888;border-color:rgba(180,0,0,.3);background:rgba(80,0,0,.3);}
+.cat-character{color:#7fb3ff;border-color:rgba(0,80,200,.3);background:rgba(0,30,80,.3);}
+.cat-game_event{color:var(--green);border-color:rgba(0,100,0,.3);background:rgba(0,40,0,.3);}
+.cat-other{color:var(--paper-dim);border-color:rgba(80,80,80,.3);background:rgba(30,30,30,.3);}
+.tl-title{font-family:var(--font-title);font-size:20px;letter-spacing:2px;color:var(--paper);margin-bottom:8px;}
+.tl-desc{font-family:var(--font-body);font-size:13px;line-height:1.75;color:var(--paper-dim);}
+.empty-state{padding:60px;text-align:center;font-family:var(--font-mono);font-size:12px;color:var(--paper-dim);}
+@media(max-width:768px){.page-hero{padding:80px 24px 40px;}.timeline{margin:20px 20px;}.tl-date{width:50px;}}
+</style>
+</head>
+<body>
+<div class="scanlines"></div><div class="vignette"></div><div class="red-fog"></div>
+<div class="blood-container" aria-hidden="true"><div class="blood-drip" style="left:30%;animation-delay:0.8s;height:100px"></div><div class="blood-drip" style="left:65%;animation-delay:1.6s;height:85px"></div></div>
+<canvas id="virusCanvas" aria-hidden="true"></canvas>
+<button class="sidebar-toggle" id="sidebarToggle"><div class="toggle-icon"><span></span><span></span><span></span></div></button>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand"><div class="brand-symbol"><svg class="biohazard-spin" viewBox="0 0 100 100" fill="currentColor"><mask id="bm6"><rect width="100" height="100" fill="#fff"/><circle cx="50" cy="38" r="11" fill="#000"/><circle cx="61" cy="57" r="11" fill="#000"/><circle cx="39" cy="57" r="11" fill="#000"/></mask><g mask="url(#bm6)"><circle cx="50" cy="30" r="16"/><circle cx="68" cy="61" r="16"/><circle cx="32" cy="61" r="16"/></g><circle cx="50" cy="50" r="8"/></svg></div><div class="brand-text"><span class="brand-main">B.I.O.</span><span class="brand-sub">ARCHIVE v2.0</span></div></div>
+  <div class="sidebar-status"><div class="status-line"><span class="status-dot pulse-red"></span><span>XAVF DARAJASI: KRITIK</span></div><div class="status-line"><span class="status-dot pulse-green"></span><span>AI MODULI: FAOL</span></div></div>
+  <nav class="sidebar-nav"><span class="nav-section-label">// NAVIGATSIYA</span>
+    <a class="nav-link" href="/"><div class="nav-icon">⌂</div><div class="nav-info"><span class="nav-name">BOSH SAHIFA</span><span class="nav-desc">Arxiv asosiy tizimi</span></div></a>
+    <a class="nav-link" href="/#ai-section"><div class="nav-icon">◈</div><div class="nav-info"><span class="nav-name">AI TAHLILCHI</span><span class="nav-desc">Neural network</span></div><span class="nav-badge">LIVE</span></a>
+    <a class="nav-link" href="/characters"><div class="nav-icon">☠</div><div class="nav-info"><span class="nav-name">PERSONAJLAR</span><span class="nav-desc">Dossier</span></div></a>
+    <a class="nav-link" href="/films"><div class="nav-icon">▶</div><div class="nav-info"><span class="nav-name">KINOLAR</span><span class="nav-desc">Film va seriallar</span></div></a>
+    <a class="nav-link" href="/animations"><div class="nav-icon">◉</div><div class="nav-info"><span class="nav-name">ANIMATSIYALAR</span><span class="nav-desc">CG va anime</span></div></a>
+    <a class="nav-link" href="/games"><div class="nav-icon">⬡</div><div class="nav-info"><span class="nav-name">O'YINLAR</span><span class="nav-desc">Barcha qismlar</span></div></a>
+    <a class="nav-link active" href="/history"><div class="nav-icon">⧖</div><div class="nav-info"><span class="nav-name">TARIXI</span><span class="nav-desc">1998 — hozirgi kun</span></div></a>
+  </nav>
+  <div class="sidebar-admin"><div class="hazard-stripe"></div><a class="nav-link nav-admin" href="/admin/login"><div class="nav-icon">⚿</div><div class="nav-info"><span class="nav-name">ADMIN PANEL</span><span class="nav-desc">Cheklangan kirish</span></div></a></div>
+  <div class="sidebar-footer"><span class="sidebar-footer-text">© Norasmiy fan-loyiha</span></div>
+</aside>
+<main class="main-content">
+  <div class="ticker-wrap" aria-hidden="true"><div class="ticker-inner"><div class="ticker-track"><span>⧖ XRONOLOGIYA OCHILDI</span><span>⚠ 1968 YILDAN HOZIRGI KUNGACHA</span><span>⧖ UMBRELLA CORPORATION TARIXI</span><span>⚠ RACCOON CITY FALOKATI 1998</span><span>⧖ XRONOLOGIYA OCHILDI</span></div></div></div>
+  <div class="page-hero">
+    <span class="page-eyebrow">// FAYL 006 — TARIX XRONOLOGIYASI</span>
+    <h1 class="page-title">VOQEALAR<br><span>XRONOLOGIYASI</span></h1>
+    <p class="page-count" id="histCount">Yuklanmoqda...</p>
+  </div>
+  <div class="timeline" id="histTimeline"><div class="empty-state">// MA'LUMOTLAR YUKLANMOQDA...</div></div>
+</main>
+<script src="/js/main.js"></script>
+<script>
+const months = ['','Yanvar','Fevral','Mart','Aprel','May','Iyun','Iyul','Avgust','Sentabr','Oktabr','Noyabr','Dekabr'];
+const catLabel = {umbrella:'UMBRELLA',outbreak:'EPIDEMIYA',character:'PERSONAJ',game_event:"O'YIN VOQEASI",other:'BOSHQA'};
+async function loadHist() {
+  const res = await fetch('/api/history');
+  const data = await res.json();
+  document.getElementById('histCount').textContent = `// ${data.length} ta tarixiy voqea`;
+  const tl = document.getElementById('histTimeline');
+  if (!data.length) { tl.innerHTML = '<div class="empty-state">// VOQEALAR TOPILMADI</div>'; return; }
+  tl.innerHTML = data.map(h => `
+    <div class="tl-item">
+      <div class="tl-date">
+        <div class="tl-year">${h.year}</div>
+        ${h.month ? `<div class="tl-month">${months[h.month]||''}</div>` : ''}
+      </div>
+      <div class="tl-content">
+        <span class="tl-cat cat-${h.category||'other'}">${catLabel[h.category]||'BOSHQA'}</span>
+        <h3 class="tl-title">${h.title}</h3>
+        <p class="tl-desc">${h.description||''}</p>
+      </div>
+    </div>`).join('');
+}
+loadHist();
+</script>
+</body></html>

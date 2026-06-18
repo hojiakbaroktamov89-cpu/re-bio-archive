@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>B.I.O. ARCHIVE — Resident Evil Fan Arxivi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Creepster&family=Share+Tech+Mono&family=Oswald:wght@300;400;500;600;700&family=Special+Elite&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+
+<!-- ===== BLOOD DRIPS ===== -->
+<div class="blood-container" aria-hidden="true">
+  <div class="blood-drip" style="left:3%;animation-delay:0s;height:110px"></div>
+  <div class="blood-drip" style="left:12%;animation-delay:1.4s;height:75px"></div>
+  <div class="blood-drip" style="left:28%;animation-delay:0.6s;height:130px"></div>
+  <div class="blood-drip" style="left:41%;animation-delay:2.1s;height:60px"></div>
+  <div class="blood-drip" style="left:57%;animation-delay:0.3s;height:95px"></div>
+  <div class="blood-drip" style="left:71%;animation-delay:1.8s;height:115px"></div>
+  <div class="blood-drip" style="left:85%;animation-delay:0.9s;height:80px"></div>
+  <div class="blood-drip" style="left:94%;animation-delay:2.5s;height:100px"></div>
+</div>
+
+<!-- ===== BIOHAZARD PARTICLES ===== -->
+<canvas id="virusCanvas" aria-hidden="true"></canvas>
+
+<!-- ===== ATMOSPHERE LAYERS ===== -->
+<div class="scanlines" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
+<div class="red-fog" aria-hidden="true"></div>
+
+<!-- ===== MOBILE TOGGLE ===== -->
+<button class="sidebar-toggle" id="sidebarToggle" aria-label="Menyuni ochish">
+  <div class="toggle-icon"><span></span><span></span><span></span></div>
+</button>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<!-- ===== SIDEBAR ===== -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-symbol">
+      <svg class="biohazard-spin" viewBox="0 0 100 100" fill="currentColor">
+        <mask id="bm"><rect width="100" height="100" fill="#fff"/>
+          <circle cx="50" cy="38" r="11" fill="#000"/>
+          <circle cx="61" cy="57" r="11" fill="#000"/>
+          <circle cx="39" cy="57" r="11" fill="#000"/>
+        </mask>
+        <g mask="url(#bm)">
+          <circle cx="50" cy="30" r="16"/>
+          <circle cx="68" cy="61" r="16"/>
+          <circle cx="32" cy="61" r="16"/>
+        </g>
+        <circle cx="50" cy="50" r="8"/>
+      </svg>
+    </div>
+    <div class="brand-text">
+      <span class="brand-main">B.I.O.</span>
+      <span class="brand-sub">ARCHIVE v2.0</span>
+    </div>
+  </div>
+
+  <div class="sidebar-status">
+    <div class="status-line">
+      <span class="status-dot pulse-red"></span>
+      <span>XAVF DARAJASI: KRITIK</span>
+    </div>
+    <div class="status-line">
+      <span class="status-dot pulse-green"></span>
+      <span>AI MODULI: FAOL</span>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <span class="nav-section-label">// NAVIGATSIYA</span>
+
+    <a class="nav-link active" href="/">
+      <div class="nav-icon">⌂</div>
+      <div class="nav-info">
+        <span class="nav-name">BOSH SAHIFA</span>
+        <span class="nav-desc">Arxiv asosiy tizimi</span>
+      </div>
+    </a>
+
+    <a class="nav-link nav-ai" href="#ai-section">
+      <div class="nav-icon">◈</div>
+      <div class="nav-info">
+        <span class="nav-name">AI TAHLILCHI</span>
+        <span class="nav-desc">Neural network faol</span>
+      </div>
+      <span class="nav-badge">LIVE</span>
+    </a>
+
+    <a class="nav-link" href="/characters">
+      <div class="nav-icon">☠</div>
+      <div class="nav-info">
+        <span class="nav-name">PERSONAJLAR</span>
+        <span class="nav-desc">Dossier ma'lumotlari</span>
+      </div>
+    </a>
+
+    <a class="nav-link" href="/films">
+      <div class="nav-icon">▶</div>
+      <div class="nav-info">
+        <span class="nav-name">KINOLAR</span>
+        <span class="nav-desc">Film va seriallar</span>
+      </div>
+    </a>
+
+    <a class="nav-link" href="/animations">
+      <div class="nav-icon">◉</div>
+      <div class="nav-info">
+        <span class="nav-name">ANIMATSIYALAR</span>
+        <span class="nav-desc">CG va anime seriyalar</span>
+      </div>
+    </a>
+
+    <a class="nav-link" href="/games">
+      <div class="nav-icon">⬡</div>
+      <div class="nav-info">
+        <span class="nav-name">O'YINLAR</span>
+        <span class="nav-desc">Barcha qismlar gidi</span>
+      </div>
+    </a>
+
+    <a class="nav-link" href="/history">
+      <div class="nav-icon">⧖</div>
+      <div class="nav-info">
+        <span class="nav-name">TARIXI</span>
+        <span class="nav-desc">1998 — hozirgi kun</span>
+      </div>
+    </a>
+  </nav>
+
+  <div class="sidebar-admin">
+    <div class="hazard-stripe" aria-hidden="true"></div>
+    <a class="nav-link nav-admin" href="/admin/login">
+      <div class="nav-icon">⚿</div>
+      <div class="nav-info">
+        <span class="nav-name">ADMIN PANEL</span>
+        <span class="nav-desc">Cheklangan kirish</span>
+      </div>
+    </a>
+  </div>
+
+  <div class="sidebar-footer">
+    <div class="umbrella-logo" aria-hidden="true">
+      <svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="28" stroke="currentColor" stroke-width="2" fill="none"/>
+        <path d="M30 8 A22 22 0 0 0 8 30 L30 30 Z" fill="currentColor" opacity="0.7"/>
+        <path d="M30 8 A22 22 0 0 1 52 30 L30 30 Z" fill="currentColor" opacity="0.4"/>
+        <path d="M8 30 A22 22 0 0 0 52 30 L30 30 Z" fill="currentColor" opacity="0.2"/>
+        <circle cx="30" cy="30" r="4" fill="currentColor"/>
+      </svg>
+    </div>
+    <span class="sidebar-footer-text">© Norasmiy fan-loyiha</span>
+  </div>
+</aside>
+
+<!-- ===== MAIN ===== -->
+<main class="main-content">
+
+  <!-- WARNING TICKER -->
+  <div class="ticker-wrap" aria-live="polite">
+    <div class="ticker-inner">
+      <div class="ticker-track">
+        <span>⚠ BIOLOGIK XAVF — T-VIRUS TARQALISH XAVFI MAVJUD</span>
+        <span>◈ ARXIV YANGILANDI — YANGI DOSSIERLAR QO'SHILDI</span>
+        <span>⚠ UMBRELLA CORPORATION HUJJATLARI OCHILDI</span>
+        <span>◈ AI TAHLIL MODULI FAOLLASHTIRILDI — SAVOL BERING</span>
+        <span>⚠ RACCOON CITY XRONOLOGIYASI YANGILANDI</span>
+        <span>◈ LEON S. KENNEDY VA CLAIRE REDFIELD DOSSIERLARI MAVJUD</span>
+        <span>⚠ BIOLOGIK XAVF — T-VIRUS TARQALISH XAVFI MAVJUD</span>
+        <span>◈ ARXIV YANGILANDI — YANGI DOSSIERLAR QO'SHILDI</span>
+        <span>⚠ UMBRELLA CORPORATION HUJJATLARI OCHILDI</span>
+        <span>◈ AI TAHLIL MODULI FAOLLASHTIRILDI — SAVOL BERING</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== HERO ===== -->
+  <section class="hero" id="home">
+    <div class="hero-bg-text" aria-hidden="true">RESIDENT EVIL</div>
+
+    <div class="hero-center">
+      <div class="hero-biohazard" aria-hidden="true">
+        <svg class="hero-bio-svg" viewBox="0 0 100 100" fill="currentColor">
+          <mask id="hm"><rect width="100" height="100" fill="#fff"/>
+            <circle cx="50" cy="38" r="11" fill="#000"/>
+            <circle cx="61" cy="57" r="11" fill="#000"/>
+            <circle cx="39" cy="57" r="11" fill="#000"/>
+          </mask>
+          <g mask="url(#hm)">
+            <circle cx="50" cy="30" r="16"/>
+            <circle cx="68" cy="61" r="16"/>
+            <circle cx="32" cy="61" r="16"/>
+          </g>
+          <circle cx="50" cy="50" r="8"/>
+        </svg>
+        <div class="hero-radar" aria-hidden="true"></div>
+        <div class="hero-rings" aria-hidden="true">
+          <div class="ring ring-1"></div>
+          <div class="ring ring-2"></div>
+          <div class="ring ring-3"></div>
+        </div>
+      </div>
+
+      <div class="hero-text">
+        <p class="hero-eyebrow">// FAYL 001 — ARXIV TIZIMI FAOL</p>
+        <h1 class="hero-title">
+          <span class="title-line-1">BIOHAZARD</span>
+          <span class="title-line-2">ARCHIVE</span>
+          <span class="title-dot blood-red">.</span>
+        </h1>
+        <p class="hero-subtitle">RESIDENT EVIL — NORASMIY FAN ARXIVI</p>
+        <p class="hero-desc">
+          Umbrella Corporation maxfiy hujjatlari, T-virus ekspozitsiyasi tahlili,<br>
+          B.O.W. tur katalogi va barcha hodisalar xronologiyasi.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-blood" href="/characters">ARXIVGA KIRISH</a>
+          <a class="btn btn-outline" href="#ai-section">AI BILAN SUHBAT</a>
+        </div>
+        <div class="hero-classified" aria-hidden="true">
+          <span>⚠ MAXFIY MA'LUMOTLAR ⚠</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-scroll-hint" aria-label="Pastga aylantiring">
+      <div class="scroll-line"></div>
+      <span>AYLANTIRING</span>
+    </div>
+  </section>
+
+  <!-- ===== AI SECTION ===== -->
+  <section class="section ai-section" id="ai-section">
+    <div class="section-header">
+      <span class="section-eyebrow">// MODUL 01 — NEURAL NETWORK</span>
+      <h2 class="section-title red-glow">AI <span class="text-blood">TAHLILCHI</span></h2>
+      <p class="section-desc">Resident Evil haqida istalgan savolni bering — T-virus tahlili, personaj ma'lumotlari, o'yin tarixi</p>
+    </div>
+
+    <div class="ai-container">
+      <div class="ai-chat-window">
+        <div class="chat-header">
+          <div class="chat-dots">
+            <span class="dot dot-red"></span>
+            <span class="dot dot-yellow"></span>
+            <span class="dot dot-green"></span>
+          </div>
+          <span class="chat-title">T-A.I. // Raccoon City Neural Analysis System v3.7</span>
+          <div class="chat-status">
+            <span class="pulse-dot"></span>FAOL
+          </div>
+        </div>
+
+        <div class="chat-messages" id="chatMessages">
+          <div class="msg msg-ai">
+            <div class="msg-avatar">AI</div>
+            <div class="msg-bubble">
+              <p>Salom. Men B.I.O. Archive sun'iy intellekt tahlilchisiman. Resident Evil dunyosi haqida istalgan savolingizni bering — personajlar, viruslar, Umbrella Corporation, o'yinlar yoki kinolar.</p>
+              <p class="msg-hint">Masalan: <em>"Leon S. Kennedy haqida ayt"</em> yoki <em>"T-virus nima?"</em></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="chat-input-wrap">
+          <div class="typing-indicator" id="typingIndicator" style="display:none">
+            <span></span><span></span><span></span>
+          </div>
+          <div class="chat-form">
+            <input type="text" id="chatInput" class="chat-input"
+              placeholder="Savol yozing... (masalan: Jill Valentine kim?)"
+              autocomplete="off" maxlength="500">
+            <button class="chat-send" id="chatSend">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13M22 2L15 22 11 13 2 9l20-7z"/></svg>
+            </button>
+          </div>
+          <p class="chat-note">Powered by Claude AI — Anthropic</p>
+        </div>
+      </div>
+
+      <div class="ai-info">
+        <div class="ai-stat-grid">
+          <div class="ai-stat">
+            <span class="stat-num">30+</span>
+            <span class="stat-label">Personaj dossierlari</span>
+          </div>
+          <div class="ai-stat">
+            <span class="stat-num">7</span>
+            <span class="stat-label">Asosiy o'yinlar</span>
+          </div>
+          <div class="ai-stat">
+            <span class="stat-num">6</span>
+            <span class="stat-label">Kinoekranlashtirish</span>
+          </div>
+          <div class="ai-stat">
+            <span class="stat-num">25+</span>
+            <span class="stat-label">Yillik tarix</span>
+          </div>
+        </div>
+        <div class="quick-questions">
+          <p class="quick-label">// TEZ SAVOLLAR:</p>
+          <button class="quick-btn" data-q="T-virus nima va qanday ishlaydi?">T-virus mexanizmi</button>
+          <button class="quick-btn" data-q="Leon S. Kennedy qanday qahramon?">Leon S. Kennedy</button>
+          <button class="quick-btn" data-q="Umbrella Corporation tarixi va maqsadi nima?">Umbrella Corp tarixi</button>
+          <button class="quick-btn" data-q="Raccoon City hodisalari qachon va qanday bo'lgan?">Raccoon City hodisasi</button>
+          <button class="quick-btn" data-q="Resident Evil o'yinlarini qaysi tartibda o'ynash kerak?">O'yin tartibi</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== CATEGORIES ===== -->
+  <section class="section categories-section" id="categories">
+    <div class="section-header">
+      <span class="section-eyebrow">// KATALOG — BARCHA BO'LIMLAR</span>
+      <h2 class="section-title">ASOSIY <span class="text-blood">BO'LIMLAR</span></h2>
+    </div>
+
+    <div class="categories-grid">
+      <article class="cat-card">
+        <div class="cat-card-inner">
+          <div class="cat-bg-symbol">☠</div>
+          <div class="cat-header">
+            <span class="cat-num">02</span>
+            <span class="cat-icon">☠</span>
+          </div>
+          <h3 class="cat-title">PERSONAJLAR</h3>
+          <p class="cat-desc">Leon, Claire, Chris, Jill, Ada Wong va 30+ boshqa qahramon/antagonist bo'yicha to'liq dossierlar. Tur tarixi, qobiliyatlar, asosiy hodisalar.</p>
+          <div class="cat-tags">
+            <span class="tag">30+ personaj</span>
+            <span class="tag">Dossierlar</span>
+          </div>
+          <a class="cat-link" href="/characters">
+            <span>DOSSIERLARNI KO'RISH</span>
+            <span class="link-arrow">→</span>
+          </a>
+        </div>
+      </article>
+
+      <article class="cat-card">
+        <div class="cat-card-inner">
+          <div class="cat-bg-symbol">▶</div>
+          <div class="cat-header">
+            <span class="cat-num">03</span>
+            <span class="cat-icon">▶</span>
+          </div>
+          <h3 class="cat-title">KINOLAR</h3>
+          <p class="cat-desc">Milla Jovovich bilan 6 ta film seriyasi va Netflix seriallari. Syujet tahlili, aktyor tarkibi, ekranlashtirish muammolari.</p>
+          <div class="cat-tags">
+            <span class="tag">6 film</span>
+            <span class="tag">Seriallar</span>
+          </div>
+          <a class="cat-link" href="/films">
+            <span>FILMOTEKANI OCHISH</span>
+            <span class="link-arrow">→</span>
+          </a>
+        </div>
+      </article>
+
+      <article class="cat-card">
+        <div class="cat-card-inner">
+          <div class="cat-bg-symbol">◉</div>
+          <div class="cat-header">
+            <span class="cat-num">04</span>
+            <span class="cat-icon">◉</span>
+          </div>
+          <h3 class="cat-title">ANIMATSIYALAR</h3>
+          <p class="cat-desc">CG filmlar va anime seriyalar: Degeneration, Damnation, Vendetta, Infinite Darkness va Infinite Darkness Netflix seriyasi.</p>
+          <div class="cat-tags">
+            <span class="tag">4 CG film</span>
+            <span class="tag">Anime</span>
+          </div>
+          <a class="cat-link" href="/animations">
+            <span>SERIYALARNI KO'RISH</span>
+            <span class="link-arrow">→</span>
+          </a>
+        </div>
+      </article>
+
+      <article class="cat-card">
+        <div class="cat-card-inner">
+          <div class="cat-bg-symbol">⬡</div>
+          <div class="cat-header">
+            <span class="cat-num">05</span>
+            <span class="cat-icon">⬡</span>
+          </div>
+          <h3 class="cat-title">O'YINLAR</h3>
+          <p class="cat-desc">RE 1-dan RE 9-gacha barcha qismlar. Asosiy seriya, spin-off va remeyklar bo'yicha batafsil gid va walkthrough.</p>
+          <div class="cat-tags">
+            <span class="tag">Asosiy seriya</span>
+            <span class="tag">Remeyklar</span>
+          </div>
+          <a class="cat-link" href="/games">
+            <span>O'YINLAR RO'YXATI</span>
+            <span class="link-arrow">→</span>
+          </a>
+        </div>
+      </article>
+
+      <article class="cat-card cat-wide">
+        <div class="cat-card-inner">
+          <div class="cat-bg-symbol">⧖</div>
+          <div class="cat-header">
+            <span class="cat-num">06</span>
+            <span class="cat-icon">⧖</span>
+          </div>
+          <h3 class="cat-title">TARIXI VA XRONOLOGIYA</h3>
+          <p class="cat-desc">Raccoon City hodisalaridan tortib RE 8-gacha bo'lgan barcha muhim voqealar xronologiyasi. Spencer Mansion sirlari, Umbrella tashkil etilishi va viruslar tarixi.</p>
+          <div class="cat-tags">
+            <span class="tag">1968 — hozir</span>
+            <span class="tag">Xronologiya</span>
+            <span class="tag">Lore</span>
+          </div>
+          <a class="cat-link" href="/history">
+            <span>XRONOLOGIYANI OCHISH</span>
+            <span class="link-arrow">→</span>
+          </a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ===== FOOTER ===== -->
+  <div class="footer-hazard-stripe" aria-hidden="true"></div>
+  <footer class="site-footer">
+    <div class="footer-bio" aria-hidden="true">
+      <svg viewBox="0 0 60 60" fill="currentColor" opacity="0.12">
+        <mask id="fm"><rect width="60" height="60" fill="#fff"/>
+          <circle cx="30" cy="23" r="7" fill="#000"/>
+          <circle cx="37" cy="34" r="7" fill="#000"/>
+          <circle cx="23" cy="34" r="7" fill="#000"/>
+        </mask>
+        <g mask="url(#fm)">
+          <circle cx="30" cy="18" r="10"/>
+          <circle cx="41" cy="37" r="10"/>
+          <circle cx="19" cy="37" r="10"/>
+        </g>
+        <circle cx="30" cy="30" r="5"/>
+      </svg>
+    </div>
+    <p class="footer-text">B.I.O. ARCHIVE — NORASMIY FAN LOYIHA — 2026</p>
+    <p class="footer-sub">Resident Evil® — Capcom Co., Ltd. mulki. Bu loyiha faqat fan maqsadida yaratilgan.</p>
+  </footer>
+
+</main>
+
+<script src="/js/main.js"></script>
+</body>
+</html>
